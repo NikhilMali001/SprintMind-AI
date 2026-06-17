@@ -334,12 +334,10 @@ npm run build
 | `CORS error` | Ensure `CLIENT_URL` in backend `.env` matches your frontend URL |
 | Frontend shows blank page | Run `npm run build` and check browser console for errors |
 
----
 
-## 📄 License
 
-MIT — free to use, modify, and deploy.
 
----
 
-Built with ❤️ using MERN + Claude AI
+
+
+
