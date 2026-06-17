@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-e2e:
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:6.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongo --eval 'db.adminCommand(\"ping\")'" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: npm ci
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+      - name: Build frontend
+        working-directory: ./frontend
+        run: npm run build
+      - name: Start backend
+        working-directory: ./backend
+        run: |
+          npm run dev &
+          # wait for server to be ready
+          for i in {1..30}; do
+            if curl -sS http://localhost:5000/api/health >/dev/null; then echo 'backend up' && break; fi
+            sleep 2
+          done
+      - name: Run backend E2E
+        working-directory: ./backend
+        run: npm run e2e
